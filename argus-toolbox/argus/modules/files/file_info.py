@@ -61,7 +61,7 @@ class FileInfo(DateiTool):
         with p.open("rb") as f:
             kopf = f.read(64)
         typ, endungen = erkenne(kopf)
-        zeilen = [f"Name         {p.name}", f"Ordner       {p.parent}",
+        zeilen = [f"Name         {p.name}", f"Ordner       {dateien.anzeige(p.parent)}",
                   f"Größe        {dateien.groesse(st.st_size)} ({st.st_size:,} Bytes)".replace(",", "."),
                   f"Geändert     {datetime.fromtimestamp(st.st_mtime):%d.%m.%Y %H:%M:%S}",
                   f"Erstellt     {datetime.fromtimestamp(getattr(st, 'st_birthtime', st.st_ctime)):%d.%m.%Y %H:%M:%S}",

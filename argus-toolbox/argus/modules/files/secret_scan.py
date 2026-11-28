@@ -70,7 +70,7 @@ class SecretScan(DateiTool):
             geprueft += 1
             for nr, art, wert in scanne_text(text):
                 treffer.append(f"{p.relative_to(ordner)}:{nr}  {art}  {wert}")
-        kopf = f"{ordner}\n{geprueft} Textdateien geprüft, {len(treffer)} Funde"
+        kopf = f"{dateien.anzeige(ordner)}\n{geprueft} Textdateien geprüft, {len(treffer)} Funde"
         if not treffer:
             return kopf + "\n\nNichts gefunden ✔"
         return Ergebnis(kopf + "\n\n" + "\n".join(treffer[:500]),

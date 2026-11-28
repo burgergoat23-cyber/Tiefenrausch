@@ -32,6 +32,14 @@ def pfad(roh: str, *, ordner: bool = False) -> Path:
     return p
 
 
+def anzeige(p: Path) -> str:
+    """Pfad kurz anzeigen: Benutzerordner als ~ (z. B. ~/Bilder statt C:\\Users\\Max\\Bilder)."""
+    try:
+        return "~" + os.sep + str(Path(p).resolve().relative_to(Path.home().resolve()))
+    except (ValueError, OSError):
+        return str(p)
+
+
 def groesse(n: float) -> str:
     for einheit in ("Bytes", "KB", "MB", "GB", "TB"):
         if n < 1024 or einheit == "TB":

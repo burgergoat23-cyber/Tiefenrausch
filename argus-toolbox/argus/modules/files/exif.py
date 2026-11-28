@@ -103,4 +103,4 @@ class ExifDaten(DateiTool):
             neu.putpalette(sauber.getpalette())
         optionen = {"quality": 95} if (bild.format or "").upper() == "JPEG" else {}
         neu.save(ziel, format=bild.format, **optionen)
-        return f"Saubere Kopie gespeichert:\n{ziel}\n\nDas Original wurde nicht verändert."
+        return f"Saubere Kopie gespeichert:\n{dateien.anzeige(ziel)}\n\nDas Original wurde nicht verändert."

@@ -35,7 +35,7 @@ def test_exif_entfernen(foto):
 
     r = ausfuehren(ALLE["ExifDaten"](), {"datei": str(foto)}, "entfernen")
     kopie = foto.with_name("urlaub_ohne_metadaten.jpg")
-    assert kopie.exists() and str(kopie) in r.text
+    assert kopie.exists() and kopie.name in r.text
     assert not Image.open(kopie).getexif()
     assert "Keine EXIF-Metadaten" in lauf("ExifDaten", datei=str(kopie)).text
     assert Image.open(foto).getexif()[271] == "Canon"  # Original unverändert
@@ -234,3 +234,15 @@ def test_eigener_phash_wie_imagehash(tmp_path):
         _bild(p, muster)
         with Image.open(p) as b:
             assert (phash(b) == imagehash.phash(b).hash.flatten()).all()
+
+
+def test_pfad_anzeige_mit_tilde(tmp_path, monkeypatch):
+    from pathlib import Path
+
+    from argus.core.dateien import anzeige
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
+    (tmp_path / "Bilder").mkdir()
+    assert anzeige(tmp_path / "Bilder").replace("\\", "/") == "~/Bilder"
+    assert anzeige(Path("/etc")) == "/etc"
