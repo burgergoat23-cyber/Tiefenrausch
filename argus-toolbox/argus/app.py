@@ -43,6 +43,9 @@ Switch:focus { border: tall $a-main; }
 .titel { width: 1fr; }
 .zaehler { width: auto; color: $a-main; text-style: bold; }
 .hinweis { margin: 1 2 0 2; color: $a-gold; text-style: bold; }
+.kat-erklaerung { margin: 1 2 0 2; color: $a-gedimmt; }
+#wofuer { margin-top: 1; padding: 0 2; border-left: thick $a-main; background: $a-flaeche; }
+.flach .kat-erklaerung { display: none; }
 .leer { margin: 1 2; color: $a-gedimmt; }
 #inhalt { padding: 1 2; }
 #raster { grid-size: 3; grid-gutter: 1 2; grid-rows: 5; height: auto; }
@@ -313,14 +316,25 @@ def main() -> None:
             play_intro(INTRO_THEME.get(cfg.farbschema, "amber"))
         except Exception:  # Intro darf den Start nie verhindern
             pass
+    app = ArgusApp(cfg)
     try:
-        ArgusApp(cfg).run()
+        app.run()
     except KeyboardInterrupt:
         pass
     except Exception as err:  # noqa: BLE001
         absturz_melden(err)
         if sys.platform == "win32":
             input("Enter drücken zum Schließen …")
+        return
+    # Abschied: aus der Pupille heraus, das Auge schließt sich
+    if app.cfg.intro and "--kein-intro" not in sys.argv:
+        try:
+            from argus.core.themes import INTRO_THEME
+            from argus.ui.eye_intro import play_outro
+
+            play_outro(INTRO_THEME.get(app.cfg.farbschema, "amber"))
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

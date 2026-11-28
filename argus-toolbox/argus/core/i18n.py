@@ -8,7 +8,7 @@ TEXTE: dict[str, dict[str, str]] = {
     "sprache": {"de": "Sprache", "en": "Language"},
     "benutzername": {"de": "Benutzername", "en": "Username"},
     "farbschema": {"de": "Farbschema", "en": "Color palette"},
-    "intro": {"de": "Start-Intro (Auge)", "en": "Start intro (eye)"},
+    "intro": {"de": "Auge-Animation (beim Start und Beenden)", "en": "Eye animation (on start and exit)"},
     "speichern_weiter": {"de": "SPEICHERN & WEITER  →", "en": "SAVE & CONTINUE  →"},
     "home": {"de": "HOME", "en": "HOME"},
     "optionen": {"de": "OPTIONEN", "en": "OPTIONS"},
@@ -77,6 +77,8 @@ TEXTE: dict[str, dict[str, str]] = {
     "vip_init": {"de": ":: INITIALISIERUNG DES VIP-BEREICHS ::", "en": ":: INITIALISING VIP SPACE ::"},
     "vip_lade": {"de": "LADE PRIVATEN KATALOG", "en": "LOADING PRIVATE CATALOG"},
     "ueberspringen": {"de": "ENTER / ÜBERSPRINGEN", "en": "ENTER / SKIP"},
+    "wofuer": {"de": "WOFÜR IST DAS?", "en": "WHAT IS THIS FOR?"},
+    "tipp": {"de": "TIPP", "en": "TIP"},
     "werkzeug_hinweis": {"de": "", "en": "Tool descriptions and results are in German."},
 }
 

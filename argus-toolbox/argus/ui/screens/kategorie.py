@@ -39,6 +39,10 @@ class KategorieScreen(RasterMixin, BasisScreen):
                 with Horizontal(classes="titelzeile"):
                     yield Static(f"[b]{titel}[/]\n[dim]{t('scrollen', sp)}[/]", classes="titel farbig")
                     yield Static(f"{len(liste):02d} {t('module', sp)}", classes="zaehler")
+                if kat:
+                    from argus.core.erklaerungen import KATEGORIEN as ERKL
+
+                    yield Static(ERKL.get(kat.id, ""), classes="kat-erklaerung")
                 if kat and kat.hinweis:
                     yield Static(f"⚠  {kat.hinweis}", classes="hinweis")
                 with VerticalScroll(id="inhalt"):
@@ -78,7 +82,10 @@ class KategorieScreen(RasterMixin, BasisScreen):
         akzent = GOLD if w.vip else s.main
         stern = " ★ PREMIUM" if w.vip else ""
         netz = f"\n[dim]{t('braucht_internet', self.app.cfg.sprache)}[/]" if w.netz else ""
-        hilfe = f"\n\n[{s.gedimmt}]{w.hilfe}[/]" if w.hilfe else ""
+        from argus.core.erklaerungen import wofuer
+        from rich.markup import escape
+
+        hilfe = f"\n\n[b]{t('wofuer', self.app.cfg.sprache)}[/]\n[{s.gedimmt}]{escape(wofuer(w))}[/]"
         gesperrt = f"\n\n[bold {GOLD}]🔒 {t('vip_noetig', self.app.cfg.sprache)}[/]" if (w.vip and not self.app.vip_aktiv) else ""
         self.query_one("#info-text", Static).update(
             f"[bold {akzent}]{w.nr:02d}{stern}[/]\n\n[bold]{w.name.upper()}[/]\n\n{w.beschreibung}{hilfe}\n\n"

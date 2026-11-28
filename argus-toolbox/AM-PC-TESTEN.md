@@ -88,3 +88,9 @@ Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
 - [ ] Falls Windows warnt („Unbekannter Herausgeber“) → „Weitere Informationen“ → „Trotzdem ausführen“
 - [ ] VIP in der .exe: Ordner `dist\keys` liegt neben der .exe → Schlüssel funktioniert
 - [ ] In der Cloud gab es nur Python 3.13 – bitte mit **Python 3.12** prüfen (`py -3.12 --version`)
+
+## Version 1.1
+
+- [ ] ARGUS mit Strg+C beenden → das Auge zoomt aus der Pupille heraus und schließt sich (Taste = überspringen)
+- [ ] Im Profil (F4) „Auge-Animation“ ausschalten → weder Intro noch Abschied
+- [ ] Werkzeuge zeigen oben „Wofür ist das?“ – verständlich?

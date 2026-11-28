@@ -98,9 +98,9 @@ Bei einem Absturz zeigt ARGUS eine kurze Meldung und schreibt die Details nach
 
 Die Oberfläche gibt es auf Deutsch und Englisch (F4). Werkzeug-Beschreibungen und Ergebnisse sind Deutsch.
 
-## Stand: Version 1.0.0 – alle 8 Etappen fertig
+## Stand: Version 1.1.0 – alle 8 Etappen fertig
 
-82 Werkzeuge in 9 Kategorien, 119 automatische Tests.
+82 Werkzeuge in 9 Kategorien, 123 automatische Tests.
 Bauplan: `docs/toolbox-bauplan.md` · Am PC zu prüfen: `AM-PC-TESTEN.md`
 
 - [x] Etappe 1 – Grundgerüst

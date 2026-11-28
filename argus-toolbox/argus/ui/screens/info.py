@@ -16,6 +16,11 @@ from argus.core.i18n import t
 from argus.ui.screens.basis import BasisScreen
 
 CHANGELOG = """\
+[b]v1.1.0[/]
+  • Abschied: Beim Beenden zoomt das Auge aus der Pupille heraus und schließt sich
+  • Jedes Werkzeug erklärt einfach, wofür es ist („Wofür ist das?“)
+  • Jede Kategorie hat oben eine kurze Erklärung
+
 [b]v1.0.0[/]  –  Etappe 8 (fertig!)
   • Kompakt-Ansicht für kleine Fenster, Fußleiste kürzt sich selbst
   • Englische Oberfläche vollständig (Werkzeug-Texte bleiben Deutsch)

@@ -23,6 +23,14 @@ def test_jedes_werkzeug_hat_einen_test():
     assert not fehlend, f"Ohne Test: {fehlend}"
 
 
+def test_jedes_werkzeug_hat_eine_erklaerung():
+    from argus.core.erklaerungen import KATEGORIEN, WOFUER
+
+    fehlend = [n for n in ALLE if n not in WOFUER]
+    assert not fehlend, f"Ohne Erklärung: {fehlend}"
+    assert set(KATEGORIEN) == set(NACH_ID)
+
+
 def test_kein_werkzeug_stuerzt_bei_leerer_eingabe_ab():
     for w in ALLE.values():
         tool = w()
@@ -112,4 +120,32 @@ def test_intro_ohne_terminal_kehrt_sofort_zurueck(capsys):
     from argus.ui.eye_intro import play_intro
 
     play_intro("amber")  # unter pytest ist stdout kein Terminal
+    assert capsys.readouterr().out == ""
+
+
+def test_auge_abschied():
+    """Abschied: erst Weltraum, dann ein offenes Auge, am Ende geschlossen und dunkel."""
+    from argus.ui import eye_intro as ei
+
+    W, H = 100, 30
+
+    def iris_zellen(u):
+        chars, col = ei.render_outro(u, W, H)
+        hell = col.sum(axis=2)
+        orange = (col[..., 0] > 0.45) & (col[..., 2] < 0.25) & (chars != 32)
+        return int(orange.sum()), float(hell.mean())
+
+    offen, _ = iris_zellen(2.9)          # Auge offen, schaut in die Kamera
+    zu, _ = iris_zellen(3.85)            # Lider geschlossen
+    _, dunkel = iris_zellen(ei.OUTRO_DAUER)
+    assert offen > 3 * max(zu, 1), (offen, zu)
+    assert dunkel < 0.01
+    t0, s0, a0 = ei.outro_zustand(0.0)
+    assert t0 > 7 and s0 == 0 and a0 == 0  # startet tief in der Pupille
+
+
+def test_abschied_ohne_terminal(capsys):
+    from argus.ui.eye_intro import play_outro
+
+    play_outro("amber")
     assert capsys.readouterr().out == ""

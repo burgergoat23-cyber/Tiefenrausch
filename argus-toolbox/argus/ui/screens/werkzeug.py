@@ -40,8 +40,11 @@ class WerkzeugScreen(BasisScreen):
                 f"[bold]{k.name.upper()}[/]{stern}\n[dim]{k.beschreibung}[/]",
                 classes="titel farbig",
             )
-            if k.hilfe:
-                yield Static(_esc(k.hilfe), classes="hilfe")
+            from argus.core.erklaerungen import wofuer
+
+            yield Static(f"[bold {akzent}]{t('wofuer', sp)}[/]\n{_esc(wofuer(k))}", id="wofuer")
+            if k.hilfe and k.hilfe != wofuer(k):
+                yield Static(f"[b]{t('tipp', sp)}:[/] {_esc(k.hilfe)}", classes="hilfe")
             if t("werkzeug_hinweis", sp):
                 yield Static(f"[dim]{t('werkzeug_hinweis', sp)}[/]", classes="hilfe")
             with Vertical(id="formular"):

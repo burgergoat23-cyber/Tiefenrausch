@@ -13,8 +13,8 @@ class BasisScreen(Screen):
     TAB = "home"
     BINDINGS = [
         Binding("escape", "zurueck", "Zurück", show=False),
-        Binding("pageup", "tab_wechsel(-1)", show=False),
-        Binding("pagedown", "tab_wechsel(1)", show=False),
+        Binding("pageup", "tab_wechsel(-1)", show=False, priority=True),
+        Binding("pagedown", "tab_wechsel(1)", show=False, priority=True),
     ]
 
     def on_resize(self, event) -> None:

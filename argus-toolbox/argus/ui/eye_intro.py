@@ -10,9 +10,11 @@ Ablauf (ca. 14 s):
   5. Der Name des Tools baut sich gross auf
 
 Starten:   python eye_intro.py          (Taste druecken = ueberspringen)
+           python eye_intro.py --ende   (Abschied: aus der Pupille heraus, Auge schliesst sich)
 Vorschau:  python eye_intro.py --video intro.mp4   (braucht Pillow + ffmpeg)
+           python eye_intro.py --video ende.mp4 --ende
 
-In die Toolbox einbauen: vor app.run() einfach  play_intro()  aufrufen.
+In die Toolbox einbauen: vor app.run()  play_intro(),  danach  play_outro().
 Benoetigt nur: numpy
 """
 import math
@@ -195,8 +197,11 @@ class _Grid:
 _grid_cache = {}
 
 
-def render(t, W, H):
-    """Gibt (Zeichen-Codes HxW, Farben HxWx3 von 0..1) fuer Zeitpunkt t zurueck."""
+def render(t, W, H, schliessen=0.0, aus=0.0):
+    """Gibt (Zeichen-Codes HxW, Farben HxWx3 von 0..1) fuer Zeitpunkt t zurueck.
+
+    ``schliessen`` (0..1) schliesst das Auge zusaetzlich, ``aus`` (0..1) blendet alles aus.
+    """
     key = (W, H)
     if key not in _grid_cache:
         _grid_cache.clear()
@@ -215,7 +220,7 @@ def render(t, W, H):
     ey = sy / (1.2 * zoom)
     rowh = 2.0 / (g.R * 1.2 * zoom)          # Hoehe einer Zeile in Augen-Koordinaten
     gx, gy = _gaze(t)
-    closure = _blink(t)
+    closure = max(_blink(t), float(schliessen))
     opening = 0.45 * _ssf(0.15, 0.55, t) + 0.55 * _ssf(0.8, 1.05, t)
     o = opening * (1 - closure)
 
@@ -416,8 +421,29 @@ def render(t, W, H):
     out_col *= 1 + 0.03 * math.sin(t * 47)
 
     # Ausblenden ganz am Ende
-    fade = 1 - _ssf(DURATION - 0.35, DURATION, t)
+    fade = (1 - _ssf(DURATION - 0.35, DURATION, t)) * (1 - float(aus))
     return chars, np.clip(out_col * fade, 0, 1)
+
+
+# ------------------------------------------------------------------
+# Abschied: rueckwaerts aus der Pupille heraus, dann schliesst sich das Auge
+# ------------------------------------------------------------------
+OUTRO_DAUER = 4.6
+
+
+def outro_zustand(u):
+    """Abschieds-Zeit u (0..OUTRO_DAUER) -> (Intro-Zeit t, schliessen, aus)."""
+    t = 7.5 - (7.5 - 4.45) * _ssf(0.0, 2.5, u)      # Zoom rueckwaerts: aus dem All zurueck zum Auge
+    if u > 2.5:                                      # kurz still halten, leichtes Pupillen-Atmen
+        t = 4.45 + 0.02 * math.sin((u - 2.5) * 6)
+    schliessen = _ssf(3.05, 3.75, u)                 # Lider gehen langsam zu
+    aus = _ssf(3.9, OUTRO_DAUER, u)                  # dann wird es dunkel
+    return t, schliessen, aus
+
+
+def render_outro(u, W, H):
+    t, schliessen, aus = outro_zustand(u)
+    return render(t, W, H, schliessen, aus)
 
 
 # ------------------------------------------------------------------
@@ -465,7 +491,30 @@ def play_intro(theme=None):
             termios.tcsetattr(sys.stdin, termios.TCSADRAIN, alt_tty)
 
 
-def _play():
+def play_outro(theme=None):
+    """Abschieds-Animation beim Beenden (Taste = ueberspringen)."""
+    global THEME
+    if theme in THEMES:
+        THEME = theme
+    if not sys.stdout.isatty():
+        return
+    alt_tty = None
+    try:
+        import termios
+        import tty
+        alt_tty = termios.tcgetattr(sys.stdin)
+        tty.setcbreak(sys.stdin.fileno())
+    except (ImportError, OSError, ValueError):
+        alt_tty = None
+    try:
+        _play(render_outro, OUTRO_DAUER)
+    finally:
+        if alt_tty is not None:
+            import termios
+            termios.tcsetattr(sys.stdin, termios.TCSADRAIN, alt_tty)
+
+
+def _play(bild=render, dauer=DURATION):
     os.system("")  # schaltet unter Windows die Farbcodes ein
     size = shutil.get_terminal_size((120, 40))
     W, H = size.columns, max(10, size.lines - 1)
@@ -475,9 +524,9 @@ def _play():
     try:
         while True:
             t = time.perf_counter() - start
-            if t > DURATION or _key_pressed():
+            if t > dauer or _key_pressed():
                 break
-            chars, col = render(t, W, H)
+            chars, col = bild(t, W, H)
             q = (col * 255).astype(int) // 6 * 6
             lines = []
             for y in range(H):
@@ -506,7 +555,7 @@ def _play():
 # ------------------------------------------------------------------
 # Vorschau-Video rendern (fuer Handy usw.)
 # ------------------------------------------------------------------
-def render_video(path, W=140, H=40, font_size=15):
+def render_video(path, W=140, H=40, font_size=15, ende=False):
     import subprocess
     from PIL import Image, ImageDraw, ImageFont
 
@@ -546,10 +595,11 @@ def render_video(path, W=140, H=40, font_size=15):
            "-s", f"{out_w}x{out_h}", "-r", str(FPS), "-i", "-",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", path]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    n = int(DURATION * FPS)
+    bild, dauer = (render_outro, OUTRO_DAUER) if ende else (render, DURATION)
+    n = int(dauer * FPS)
     for f in range(n):
         t = f / FPS
-        chars, col = render(t, W, H)
+        chars, col = bild(t, W, H)
         m = masks[lut[chars]]                     # H,W,ch,cw
         img = m[..., None] * (col[:, :, None, None, :] * 255) + (1 - m[..., None]) * bgc
         img = img.transpose(0, 2, 1, 3, 4).reshape(H * ch_h, W * cw, 3)
@@ -562,6 +612,8 @@ def render_video(path, W=140, H=40, font_size=15):
 
 if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "--video":
-        render_video(sys.argv[2])
+        render_video(sys.argv[2], ende="--ende" in sys.argv)
+    elif "--ende" in sys.argv:
+        play_outro()
     else:
         play_intro()
