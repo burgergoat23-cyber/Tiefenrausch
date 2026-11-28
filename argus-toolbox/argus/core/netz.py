@@ -73,6 +73,42 @@ def http_get(url: str, *, folgen: bool = True, headers: dict | None = None):
         raise ToolFehler(f"Netzwerkfehler: {e}")
 
 
+def http_post_json(url: str, daten: dict):
+    import httpx
+
+    try:
+        with httpx.Client(timeout=TIMEOUT, headers={"User-Agent": USER_AGENT}, transport=TRANSPORT) as c:
+            r = c.post(url, json=daten)
+    except httpx.TimeoutException:
+        raise ToolFehler("Zeitüberschreitung – der Server antwortet nicht (10 s).")
+    except httpx.HTTPError:
+        raise ToolFehler("Keine Verbindung – kein Internet oder Server nicht erreichbar.")
+    if r.status_code == 429:
+        raise ToolFehler("Zu viele Anfragen – bitte kurz warten und nochmal versuchen.")
+    if r.status_code >= 400:
+        raise ToolFehler(f"Server antwortet mit Fehler {r.status_code}.")
+    try:
+        return r.json()
+    except ValueError:
+        raise ToolFehler("Antwort des Servers ist kein gültiges JSON.")
+
+
+def url_pruefen(roh: str) -> str:
+    """Ergänzt https:// und erlaubt nur http/https-Adressen."""
+    from urllib.parse import urlsplit
+
+    s = (roh or "").strip()
+    if not s:
+        raise ToolFehler("Bitte eine Adresse eingeben, z. B. example.com")
+    if "://" not in s:
+        s = "https://" + s
+    teile = urlsplit(s)
+    if teile.scheme.lower() not in ("http", "https"):
+        raise ToolFehler("Nur http:// und https:// Adressen sind erlaubt.")
+    host_pruefen(teile.hostname or "")
+    return s
+
+
 def http_json(url: str, **kw):
     r = http_get(url, **kw)
     if r.status_code == 429:

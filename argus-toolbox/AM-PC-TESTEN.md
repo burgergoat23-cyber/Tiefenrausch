@@ -39,3 +39,17 @@ Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
 - [ ] VIP ZONE → Schlüssel einfügen (Strg+V) → Gold-Intro läuft, oben steht **◆ VIP ON ◆**
 - [ ] VIP-Kategorien 05–09 sind danach nicht mehr grau (Werkzeuge folgen in Etappe 5–7)
 - [ ] Nach Neustart ist VIP immer noch an; „Schlüssel entfernen“ schaltet es wieder aus
+
+## Etappe 5 – Web & Sites, OSINT (VIP nötig; in der Cloud nur mit Test-Attrappen geprüft)
+
+- [ ] **Site Info** `wikipedia.org` → Titel, Beschreibung, Server
+- [ ] **URL Scan** `example.com` → interne/externe Links
+- [ ] **HTTP Headers** `github.com` → Note (sollte A oder B sein)
+- [ ] **robots.txt** `google.com` und **sitemap.xml** `python.org`
+- [ ] **HTTP Response** `http://github.com` → Weiterleitung 301 → https, Antwortzeit
+- [ ] **Email Recon** mit deiner eigenen Adresse → Mailserver werden angezeigt
+- [ ] **GitHub Repo** `python/cpython` und **GitHub Profile** `burgergoat23-cyber`
+- [ ] **Username Search** mit deinem eigenen Namen → stimmen die 6 Ergebnisse?
+      (Twitch, YouTube und Steam ändern ihre Seiten manchmal – falls „unklar“ oder falsch: melden)
+- [ ] **Phone Recon** mit deiner Nummer (läuft offline)
+- [ ] **Email Headers**: in Gmail bei einer Mail „⋮ → Original anzeigen“, Text kopieren, einfügen

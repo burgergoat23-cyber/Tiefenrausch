@@ -15,6 +15,10 @@ from argus.core.config import config_ordner
 from argus.ui.screens.basis import BasisScreen
 
 CHANGELOG = """\
+[b]v0.5.0[/]  –  Etappe 5
+  • Kategorie 05 Web & Sites: 7 Werkzeuge (VIP)
+  • Kategorie 06 OSINT & Research: 6 Werkzeuge (VIP)
+
 [b]v0.4.0[/]  –  Etappe 4
   • VIP-System: Schlüssel ARG-XXXX-XXXX-XXXX (offline geprüft), Keygen-Skript
   • VIP-Intro beim Freischalten, „VIP ON“ in Gold

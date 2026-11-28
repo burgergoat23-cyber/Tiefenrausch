@@ -53,13 +53,16 @@ def fake_http(monkeypatch):
     def handler(request: httpx.Request):
         anfragen.append(request)
         url = str(request.url)
-        for anfang, (status, inhalt) in antworten.items():
-            if url.startswith(anfang):
-                if isinstance(inhalt, (dict, list)):
-                    return httpx.Response(status, json=inhalt)
-                if isinstance(inhalt, Exception):
-                    raise inhalt
-                return httpx.Response(status, text=inhalt)
+        for anfang, wert in antworten.items():
+            if anfang == "_anfragen" or not url.startswith(anfang):
+                continue
+            status, inhalt, *rest = wert
+            kopf = rest[0] if rest else {}
+            if isinstance(inhalt, Exception):
+                raise inhalt
+            if isinstance(inhalt, (dict, list)):
+                return httpx.Response(status, json=inhalt, headers=kopf)
+            return httpx.Response(status, text=inhalt, headers=kopf)
         raise httpx.ConnectError("Name or service not known")
 
     monkeypatch.setattr(netz, "TRANSPORT", httpx.MockTransport(handler))
