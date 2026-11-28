@@ -59,7 +59,13 @@ class KategorieScreen(RasterMixin, BasisScreen):
                 yield Button(t("modul_oeffnen", sp), id="oeffnen", classes="haupt")
         yield from self.fuss()
 
+    def on_screen_resume(self) -> None:
+        # VIP wurde inzwischen an-/ausgeschaltet → Seite frisch aufbauen
+        if self._vip_beim_aufbau != self.app.vip_aktiv:
+            self.app.switch_screen(KategorieScreen(self.kat_id))
+
     def on_mount(self) -> None:
+        self._vip_beim_aufbau = self.app.vip_aktiv
         k = self.kacheln()
         self.query_one("#oeffnen").display = bool(k)
         if k:

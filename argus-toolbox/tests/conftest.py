@@ -20,3 +20,64 @@ def lauf(klasse: str, **eingaben) -> Ergebnis:
 @pytest.fixture(autouse=True)
 def eigener_config_ordner(tmp_path, monkeypatch):
     monkeypatch.setenv("ARGUS_HOME", str(tmp_path / "argus"))
+
+
+# ---------------------------------------------------------------- Netz-Attrappen
+@pytest.fixture
+def fake_dns(monkeypatch):
+    """Feste DNS-Antworten: dict {(name, typ): [einträge]}; fehlender Name → NXDOMAIN."""
+    from argus.core import netz
+    from argus.core.tool import ToolFehler
+
+    daten: dict = {}
+
+    def abfrage(name, typ):
+        if not any(n == name for n, _ in daten):
+            raise ToolFehler(f"Domain „{name}“ nicht gefunden.")
+        return daten.get((name, typ), [])
+
+    monkeypatch.setattr(netz, "dns_abfrage", abfrage)
+    return daten
+
+
+@pytest.fixture
+def fake_http(monkeypatch):
+    """Feste HTTP-Antworten: dict {url-anfang: (status, json_oder_text)}."""
+    import httpx
+
+    from argus.core import netz
+
+    antworten: dict = {}
+    anfragen: list = []
+
+    def handler(request: httpx.Request):
+        anfragen.append(request)
+        url = str(request.url)
+        for anfang, (status, inhalt) in antworten.items():
+            if url.startswith(anfang):
+                if isinstance(inhalt, (dict, list)):
+                    return httpx.Response(status, json=inhalt)
+                if isinstance(inhalt, Exception):
+                    raise inhalt
+                return httpx.Response(status, text=inhalt)
+        raise httpx.ConnectError("Name or service not known")
+
+    monkeypatch.setattr(netz, "TRANSPORT", httpx.MockTransport(handler))
+    antworten["_anfragen"] = (0, anfragen)  # Zugriff für Tests
+    return antworten
+
+
+@pytest.fixture
+def fake_befehl(monkeypatch):
+    from argus.core import netz
+
+    aufrufe = []
+    ausgabe = {"text": ""}
+
+    def befehl(args, timeout=60):
+        aufrufe.append(args)
+        return ausgabe["text"]
+
+    monkeypatch.setattr(netz, "befehl", befehl)
+    ausgabe["aufrufe"] = aufrufe
+    return ausgabe

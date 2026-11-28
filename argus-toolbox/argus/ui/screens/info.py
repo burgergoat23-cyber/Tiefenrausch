@@ -15,6 +15,14 @@ from argus.core.config import config_ordner
 from argus.ui.screens.basis import BasisScreen
 
 CHANGELOG = """\
+[b]v0.4.0[/]  –  Etappe 4
+  • VIP-System: Schlüssel ARG-XXXX-XXXX-XXXX (offline geprüft), Keygen-Skript
+  • VIP-Intro beim Freischalten, „VIP ON“ in Gold
+
+[b]v0.3.0[/]  –  Etappe 3
+  • Kategorie 02 Network & IP: 9 Werkzeuge
+  • Kategorie 03 Domains & DNS: 8 Werkzeuge
+
 [b]v0.2.0[/]  –  Etappe 2
   • Kategorie 01 Data & Formats: 13 Werkzeuge
   • Kategorie 04 Toolbox: 14 Werkzeuge
@@ -72,11 +80,3 @@ class UeberScreen(TextScreen):
             ok = "[red]nicht erreichbar ✖[/]"
         text = self.inhalt().replace("[dim]wird geprüft …[/]", ok)
         self.app.call_from_thread(self.query_one("#text-inhalt", Static).update, text)
-
-
-class VipScreen(TextScreen):
-    TITEL = "[b]05 / VIP-BEREICH[/]\n[dim]Mit Schlüssel freischalten[/]"
-
-    def inhalt(self) -> str:
-        return ("Das VIP-System (Schlüssel ARG-XXXX-XXXX-XXXX) kommt in [b]Etappe 4[/].\n"
-                "Bis dahin sind die Kategorien 05–09 gesperrt.")

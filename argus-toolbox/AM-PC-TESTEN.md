@@ -17,3 +17,25 @@ Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
 - [ ] **„Ergebnis kopieren“** → mit Strg+V z. B. in Notepad einfügen (Umlaute ok?)
 - [ ] Kleines Fenster: Tabs kürzen sich, Kacheln rutschen in weniger Spalten
 - [ ] Emoji 🔒 wird angezeigt (sonst sagen – dann ersetze ich es durch ein normales Zeichen)
+
+## Etappe 3 – Network & DNS (in der Cloud gab es kein Internet, nur Test-Attrappen)
+
+- [ ] **Meine IP**: öffentliche IP stimmt (z. B. mit einer „Wie ist meine IP“-Webseite vergleichen)
+- [ ] **DNS Lookup** `google.com` → A- und AAAA-Einträge
+- [ ] **Traceroute** `1.1.1.1` → Windows-`tracert` läuft, Sprünge werden angezeigt (dauert bis 1 Min.)
+- [ ] **Ping Test** `1.1.1.1` → Zeiten in ms (deutsches Windows: „Zeit=12ms“ wird erkannt)
+- [ ] **Port Scan** `127.0.0.1` und deine Router-IP (z. B. `192.168.178.1`) → offene Ports;
+      `8.8.8.8` ohne Schalter → wird abgelehnt
+- [ ] Windows-Firewall fragt evtl. nach Erlaubnis für Python → „Zulassen“ (nur privates Netz)
+- [ ] **rDNS** `8.8.8.8` → `dns.google`
+- [ ] **MX / TXT / NS / CNAME / Alle Einträge** mit `gmail.com` bzw. `www.github.com`
+- [ ] **WHOIS / RDAP** `google.com` → Registrar und Datum; **Domain verfügbar?** mit einem Fantasienamen → „frei“
+- [ ] **SSL-Zertifikat** `github.com` → Aussteller und Ablaufdatum
+- [ ] Ohne Internet (WLAN aus): verständliche Meldung statt Absturz
+
+## Etappe 4 – VIP
+
+- [ ] `.venv\Scripts\python tools\keygen.py` → legt `keys\secret.txt` an und zeigt einen Schlüssel
+- [ ] VIP ZONE → Schlüssel einfügen (Strg+V) → Gold-Intro läuft, oben steht **◆ VIP ON ◆**
+- [ ] VIP-Kategorien 05–09 sind danach nicht mehr grau (Werkzeuge folgen in Etappe 5–7)
+- [ ] Nach Neustart ist VIP immer noch an; „Schlüssel entfernen“ schaltet es wieder aus

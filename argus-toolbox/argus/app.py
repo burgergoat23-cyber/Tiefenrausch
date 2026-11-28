@@ -80,6 +80,11 @@ SetupScreen, SucheScreen { align: center middle; background: $a-grund 70%; }
 #such-box { width: 90; height: 30; border: round $a-main; background: $a-flaeche; padding: 1 2; }
 #such-liste { height: 1fr; background: $a-grund; margin-top: 1; }
 #text-inhalt { margin-top: 1; }
+#vip-box { height: auto; margin-top: 1; max-width: 80; }
+#vip-key { margin: 1 0; }
+#vip-meldung { margin-top: 1; height: auto; }
+VipIntro { background: #07060a; }
+#vip-bild { width: 100%; height: 100%; }
 """
 
 
@@ -96,6 +101,7 @@ class ArgusApp(App):
 
     def __init__(self, cfg: Config | None = None) -> None:
         self.cfg = cfg or Config.laden()
+        self._vip_cache: tuple[str, bool] | None = None
         super().__init__()
         self.werkzeuge: list[type[Tool]] = lade_alle()
 
@@ -121,7 +127,16 @@ class ArgusApp(App):
 
     @property
     def vip_aktiv(self) -> bool:
-        return False  # VIP-System folgt in Etappe 4
+        if self._vip_cache is None or self._vip_cache[0] != self.cfg.vip_key:
+            from argus.core import vip
+
+            self._vip_cache = (self.cfg.vip_key, bool(self.cfg.vip_key) and vip.pruefe(self.cfg.vip_key))
+        return self._vip_cache[1]
+
+    def setze_vip(self, key: str) -> None:
+        self.cfg.vip_key = key
+        self.cfg.speichern()
+        self._vip_cache = None
 
     # ---- Start -------------------------------------------------------
     def on_mount(self) -> None:
@@ -193,9 +208,10 @@ class ArgusApp(App):
         self.push_screen(UeberScreen())
 
     def action_vip(self) -> None:
-        from argus.ui.screens.info import VipScreen
+        from argus.ui.screens.vip import VipScreen
 
-        self.push_screen(VipScreen())
+        if not isinstance(self.screen, VipScreen):
+            self.push_screen(VipScreen())
 
     def action_animationen(self) -> None:
         self.cfg.animationen = not self.cfg.animationen
@@ -209,8 +225,8 @@ class ArgusApp(App):
         from argus.ui.screens.werkzeug import WerkzeugScreen
 
         if klasse.vip and not self.vip_aktiv:
-            self.notify(f"🔒 {t('vip_noetig', self.cfg.sprache)} – {NACH_ID[klasse.kategorie].de}",
-                        severity="warning", timeout=3)
+            self.notify(f"🔒 {t('vip_noetig', self.cfg.sprache)} – oben links auf „VIP ZONE“ klicken.",
+                        title=NACH_ID[klasse.kategorie].de, severity="warning", timeout=4)
             return
         self.push_screen(WerkzeugScreen(klasse))
 

@@ -64,6 +64,18 @@ class Rueckwaerts(Tool):
 
 Das Werkzeug erscheint automatisch in der App. Dazu einen Test in `tests/` schreiben.
 
+## VIP-Schlüssel
+
+```bat
+.venv\Scripts\python tools\keygen.py        :: 1 Schlüssel (legt beim 1. Mal keys\secret.txt an)
+.venv\Scripts\python tools\keygen.py 5      :: 5 Schlüssel
+```
+
+Schlüssel in ARGUS oben links bei **VIP ZONE** eingeben. Sie gelten nur dort, wo dieselbe
+`keys\secret.txt` liegt (bei der .exe: Ordner `keys` neben die .exe legen).
+Die Datei `keys\secret.txt` nie hochladen – sie steht in `.gitignore`.
+Das ist eine Spielerei, kein echter Kopierschutz.
+
 ## .exe bauen (optional)
 
 ```bat
@@ -79,8 +91,8 @@ Siehe `docs/toolbox-bauplan.md` (Bauplan) und `AM-PC-TESTEN.md` (was nur am Wind
 
 - [x] Etappe 1 – Grundgerüst
 - [x] Etappe 2 – Kategorien 01 Data & Formats (13) + 04 Toolbox (14)
-- [ ] Etappe 3 – Kategorien 02 + 03
-- [ ] Etappe 4 – VIP-System + Keygen
+- [x] Etappe 3 – Kategorien 02 Network & IP (9) + 03 Domains & DNS (8)
+- [x] Etappe 4 – VIP-System + Keygen
 - [ ] Etappe 5 – Kategorien 05 + 06
 - [ ] Etappe 6 – Kategorie 07
 - [ ] Etappe 7 – Kategorien 08 + 09
