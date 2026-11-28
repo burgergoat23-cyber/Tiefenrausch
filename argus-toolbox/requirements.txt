@@ -1,0 +1,13 @@
+textual>=0.80
+numpy
+pyyaml
+dnspython
+httpx
+phonenumbers
+Pillow
+pypdf
+imagehash
+charset-normalizer
+zxing-cpp
+pytest
+pytest-asyncio
