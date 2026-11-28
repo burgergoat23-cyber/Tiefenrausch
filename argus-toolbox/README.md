@@ -95,5 +95,5 @@ Siehe `docs/toolbox-bauplan.md` (Bauplan) und `AM-PC-TESTEN.md` (was nur am Wind
 - [x] Etappe 4 – VIP-System + Keygen
 - [x] Etappe 5 – Kategorien 05 Web & Sites (7) + 06 OSINT & Research (6)
 - [x] Etappe 6 – Kategorie 07 Files & Media (14)
-- [ ] Etappe 7 – Kategorien 08 + 09
+- [x] Etappe 7 – Kategorien 08 Discord (2) + 09 Roblox (9)
 - [ ] Etappe 8 – Feinschliff, .exe

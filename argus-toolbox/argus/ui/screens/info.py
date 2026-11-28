@@ -15,6 +15,11 @@ from argus.core.config import config_ordner
 from argus.ui.screens.basis import BasisScreen
 
 CHANGELOG = """\
+[b]v0.7.0[/]  –  Etappe 7
+  • Kategorie 08 Discord: Invite Info, Snowflake Decode (VIP)
+  • Kategorie 09 Roblox: 9 Werkzeuge, öffentliche APIs, max. 1 Anfrage/s (VIP)
+  • Damit sind alle 82 Werkzeuge aus dem Bauplan eingebaut
+
 [b]v0.6.0[/]  –  Etappe 6
   • Kategorie 07 Files & Media: 14 Werkzeuge (VIP), laufen komplett offline
 

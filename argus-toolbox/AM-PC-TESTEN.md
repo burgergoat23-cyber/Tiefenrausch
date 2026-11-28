@@ -65,3 +65,14 @@ Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
 - [ ] **Secret Scan** / **Duplicate Finder** / **Similar Images** auf einem Ordner wie `Bilder`
       (große Ordner können etwas dauern – höchstens 20.000 Dateien werden geprüft)
 - [ ] Windows-Pfade mit Umlauten und Leerzeichen (z. B. `C:\Users\…\Eigene Bilder`)
+
+## Etappe 7 – Discord & Roblox (VIP nötig; in der Cloud nur mit Test-Attrappen geprüft)
+
+- [ ] **Invite Info** mit einem öffentlichen Einladungslink (z. B. `discord.gg/python`) → Name, Mitglieder, Online
+- [ ] **Snowflake Decode**: in Discord (Einstellungen → Erweitert → Entwicklermodus an) Rechtsklick auf dich →
+      „ID kopieren“ → Datum passt zu deiner Anmeldung (geht auch offline)
+- [ ] **User Lookup** / **Account Age** mit deinem Roblox-Namen
+- [ ] **Friends / Followers / Following Count** – Zahlen wie im Roblox-Profil?
+- [ ] **Group Info** mit einer Gruppen-ID, **Game Info** mit einem Spiel-Link (z. B. aus dem Browser kopiert)
+- [ ] **Place → Universe** und **Avatar Info** (Bild-Link im Browser öffnen)
+- [ ] Mehrere Abfragen schnell hintereinander → kurze Pause (1 Anfrage/s), aber kein Fehler
