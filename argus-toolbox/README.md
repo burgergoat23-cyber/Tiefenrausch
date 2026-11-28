@@ -94,6 +94,6 @@ Siehe `docs/toolbox-bauplan.md` (Bauplan) und `AM-PC-TESTEN.md` (was nur am Wind
 - [x] Etappe 3 – Kategorien 02 Network & IP (9) + 03 Domains & DNS (8)
 - [x] Etappe 4 – VIP-System + Keygen
 - [x] Etappe 5 – Kategorien 05 Web & Sites (7) + 06 OSINT & Research (6)
-- [ ] Etappe 6 – Kategorie 07
+- [x] Etappe 6 – Kategorie 07 Files & Media (14)
 - [ ] Etappe 7 – Kategorien 08 + 09
 - [ ] Etappe 8 – Feinschliff, .exe

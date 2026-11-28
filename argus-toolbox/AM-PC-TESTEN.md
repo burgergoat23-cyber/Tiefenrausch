@@ -53,3 +53,15 @@ Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
       (Twitch, YouTube und Steam ändern ihre Seiten manchmal – falls „unklar“ oder falsch: melden)
 - [ ] **Phone Recon** mit deiner Nummer (läuft offline)
 - [ ] **Email Headers**: in Gmail bei einer Mail „⋮ → Original anzeigen“, Text kopieren, einfügen
+
+## Etappe 6 – Files & Media (VIP nötig; in der Cloud mit echten Testdateien geprüft)
+
+- [ ] **Datei ins ARGUS-Fenster ziehen** → der Pfad wird ins Feld eingefügt (Windows Terminal)
+- [ ] Pfad aus dem Explorer („Als Pfad kopieren“, mit Anführungszeichen) einfügen → klappt
+- [ ] **EXIF Data** mit einem Handy-Foto → Kamera, Datum, ggf. GPS;
+      „Metadaten entfernen“ → Kopie `…_ohne_metadaten.jpg` liegt neben dem Original
+- [ ] **QR Reader** mit einem Screenshot eines QR-Codes
+- [ ] **PDF Peek** mit einer echten PDF (z. B. Rechnung)
+- [ ] **Secret Scan** / **Duplicate Finder** / **Similar Images** auf einem Ordner wie `Bilder`
+      (große Ordner können etwas dauern – höchstens 20.000 Dateien werden geprüft)
+- [ ] Windows-Pfade mit Umlauten und Leerzeichen (z. B. `C:\Users\…\Eigene Bilder`)

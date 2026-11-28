@@ -15,6 +15,9 @@ from argus.core.config import config_ordner
 from argus.ui.screens.basis import BasisScreen
 
 CHANGELOG = """\
+[b]v0.6.0[/]  –  Etappe 6
+  • Kategorie 07 Files & Media: 14 Werkzeuge (VIP), laufen komplett offline
+
 [b]v0.5.0[/]  –  Etappe 5
   • Kategorie 05 Web & Sites: 7 Werkzeuge (VIP)
   • Kategorie 06 OSINT & Research: 6 Werkzeuge (VIP)
