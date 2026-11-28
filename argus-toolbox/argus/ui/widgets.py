@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import time
 
+from rich.markup import escape
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
@@ -77,15 +78,34 @@ class ProfilBox(Static):
     def render(self) -> Text:
         cfg = app_cfg(self)
         s = schema(cfg.farbschema)
-        name = (cfg.name or "Gast")[:12]
-        return Text.from_markup(f"[bold {s.text}]{name}[/]  [{s.main}]PROFIL[/]\n[{s.gedimmt}]F4 · Aussehen[/]")
+        sp = cfg.sprache
+        name = (cfg.name or t("gast", sp))[:12]
+        return Text.from_markup(f"[bold {s.text}]{escape(name)}[/]  [{s.main}]{t('profil_kurz', sp)}[/]\n[{s.gedimmt}]{t('f4_aussehen', sp)}[/]")
 
     def on_click(self) -> None:
         self.app.action_aussehen()  # type: ignore[attr-defined]
 
 
+class MiniKopf(Static):
+    """Einzeilige Kopfzeile für niedrige Fenster (statt großem Logo)."""
+
+    def render(self) -> Text:
+        cfg = app_cfg(self)
+        s = schema(cfg.farbschema)
+        vip = f"[bold {GOLD}]◆ VIP ON[/]" if self.app.vip_aktiv else f"[{s.gedimmt}]VIP ZONE[/]"  # type: ignore[attr-defined]
+        name = escape((cfg.name or t("gast", cfg.sprache))[:16])
+        return Text.from_markup(f"[bold {s.hell}]▌ A R G U S ▐[/]   {vip}   [{s.gedimmt}]·[/]   [{s.text}]{name}[/]")
+
+    def on_click(self, event) -> None:
+        if 16 <= event.x <= 28:
+            self.app.action_vip()  # type: ignore[attr-defined]
+        elif event.x > 30:
+            self.app.action_aussehen()  # type: ignore[attr-defined]
+
+
 class Kopf(Vertical):
     def compose(self) -> ComposeResult:
+        yield MiniKopf(id="mini-kopf")
         with Horizontal(id="kopf-oben"):
             yield VipBadge(id="vip-badge")
             yield Logo(id="logo")
@@ -163,17 +183,26 @@ class Fuss(Static):
         cfg = app_cfg(self)
         s = schema(cfg.farbschema)
         sp = cfg.sprache
-        links = (
-            f"[bold {s.main}]STRG F[/] [{s.text}]{t('suche', sp)}[/]   "
-            f"[bold {s.main}]F4[/] [{s.text}]{t('aussehen', sp)}[/]   "
-            f"[bold {s.main}]F7[/] [{s.text}]{t('animation', sp)} {'an' if cfg.animationen else 'aus'}[/]   "
-            f"[bold {s.main}]STRG C[/] [{s.text}]{t('beenden', sp)}[/]"
-        )
-        vip = f"[bold {GOLD}]◆ VIP ON[/]" if self.app.vip_aktiv else f"[{s.gedimmt}]VIP AUS[/]"  # type: ignore[attr-defined]
-        rechts = f"{vip}  [{s.gedimmt}]/[/]  [{s.text}]{time.strftime('%H:%M:%S')}[/]  [{s.gedimmt}]/[/]  [{s.main}]LIVE[/]"
-        links_t = Text.from_markup(links)
-        rechts_t = Text.from_markup(rechts)
-        luecke = max(2, self.size.width - links_t.cell_len - rechts_t.cell_len - 2)
+        strg = "STRG" if sp == "de" else "CTRL"
+        an = t("an" if cfg.animationen else "aus", sp)
+        vip = f"[bold {GOLD}]◆ VIP ON[/]" if self.app.vip_aktiv else f"[{s.gedimmt}]{t('vip_aus', sp)}[/]"  # type: ignore[attr-defined]
+        uhr = f"[{s.text}]{time.strftime('%H:%M:%S')}[/]"
+        trenner = f"  [{s.gedimmt}]/[/]  "
+        varianten = [  # von ausführlich bis ganz knapp – die erste, die passt, wird genommen
+            (f"[bold {s.main}]{strg} F[/] [{s.text}]{t('suche', sp)}[/]   [bold {s.main}]F4[/] [{s.text}]{t('aussehen', sp)}[/]   "
+             f"[bold {s.main}]F7[/] [{s.text}]{t('animation', sp)} {an}[/]   [bold {s.main}]{strg} C[/] [{s.text}]{t('beenden', sp)}[/]",
+             vip + trenner + uhr + trenner + f"[{s.main}]LIVE[/]"),
+            (f"[bold {s.main}]{strg} F[/] [{s.text}]{t('suche', sp)}[/]  [bold {s.main}]F4[/] [{s.text}]{t('aussehen', sp)}[/]  "
+             f"[bold {s.main}]F7[/] {an}  [bold {s.main}]{strg} C[/] [{s.text}]{t('beenden', sp)}[/]",
+             vip + trenner + uhr),
+            (f"[bold {s.main}]^F[/] ⌕  [bold {s.main}]F4[/] ◐  [bold {s.main}]F7[/] {an}  [bold {s.main}]^C[/] ✕", vip + "  " + uhr),
+        ]
+        breite = self.size.width or 160
+        for links, rechts in varianten:
+            links_t, rechts_t = Text.from_markup(links), Text.from_markup(rechts)
+            if links_t.cell_len + rechts_t.cell_len + 4 <= breite:
+                break
+        luecke = max(2, breite - links_t.cell_len - rechts_t.cell_len - 2)
         return Text.assemble(" ", links_t, " " * luecke, rechts_t)
 
 

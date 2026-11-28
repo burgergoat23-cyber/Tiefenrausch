@@ -1,5 +1,7 @@
 # Am Windows-PC testen
 
+**Tipp:** Erst `start.bat`, dann alles der Reihe nach. Ganz unten: die .exe.
+
 Gebaut wurde in der Cloud (Linux). Diese Punkte gehen nur am echten Windows-PC.
 Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
 
@@ -76,3 +78,13 @@ Einfach der Reihe nach abhaken; was nicht klappt, mit Foto/Screenshot melden.
 - [ ] **Group Info** mit einer Gruppen-ID, **Game Info** mit einem Spiel-Link (z. B. aus dem Browser kopiert)
 - [ ] **Place → Universe** und **Avatar Info** (Bild-Link im Browser öffnen)
 - [ ] Mehrere Abfragen schnell hintereinander → kurze Pause (1 Anfrage/s), aber kein Fehler
+
+## Etappe 8 – Feinschliff & .exe
+
+- [ ] Fenster klein ziehen → oben erscheint eine schmale Kopfzeile statt des großen Logos, nichts überlappt
+- [ ] F4 → Sprache „English“ → Oberfläche englisch (Werkzeug-Texte bleiben Deutsch)
+- [ ] **`build_exe.bat`** doppelklicken → am Ende „Selbsttest bestanden ✔“
+- [ ] `dist\argus.exe` doppelklicken → startet ohne Python, Intro + App wie gewohnt
+- [ ] Falls Windows warnt („Unbekannter Herausgeber“) → „Weitere Informationen“ → „Trotzdem ausführen“
+- [ ] VIP in der .exe: Ordner `dist\keys` liegt neben der .exe → Schlüssel funktioniert
+- [ ] In der Cloud gab es nur Python 3.13 – bitte mit **Python 3.12** prüfen (`py -3.12 --version`)

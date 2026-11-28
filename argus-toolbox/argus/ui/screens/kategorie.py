@@ -43,14 +43,14 @@ class KategorieScreen(RasterMixin, BasisScreen):
                     yield Static(f"⚠  {kat.hinweis}", classes="hinweis")
                 with VerticalScroll(id="inhalt"):
                     if not liste:
-                        yield Static("Hier kommen bald Werkzeuge hin (spätere Etappe).", classes="leer")
+                        yield Static(t("leer", sp), classes="leer")
                     with Grid(id="raster"):
                         for w in liste:
                             k = NACH_ID[w.kategorie]
                             gesperrt = w.vip and not self.app.vip_aktiv
                             fuss = k.de.upper()
                             if w.vip:
-                                fuss += " · VIP AKTIV" if not gesperrt else " · GESPERRT"
+                                fuss += " · " + t("vip_aktiv" if not gesperrt else "gesperrt", sp)
                             yield Kachel(f"{w.nr:02d}", w.name, w.beschreibung, fuss,
                                          vip=w.vip, gesperrt=gesperrt, daten=w)
             with Vertical(id="info"):
@@ -77,7 +77,7 @@ class KategorieScreen(RasterMixin, BasisScreen):
         s = schema(self.app.cfg.farbschema)
         akzent = GOLD if w.vip else s.main
         stern = " ★ PREMIUM" if w.vip else ""
-        netz = "\n[dim]braucht Internet[/]" if w.netz else ""
+        netz = f"\n[dim]{t('braucht_internet', self.app.cfg.sprache)}[/]" if w.netz else ""
         hilfe = f"\n\n[{s.gedimmt}]{w.hilfe}[/]" if w.hilfe else ""
         gesperrt = f"\n\n[bold {GOLD}]🔒 {t('vip_noetig', self.app.cfg.sprache)}[/]" if (w.vip and not self.app.vip_aktiv) else ""
         self.query_one("#info-text", Static).update(

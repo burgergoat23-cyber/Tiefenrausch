@@ -11,6 +11,7 @@ from textual.screen import Screen
 from textual.widgets import Button, Input, Static
 
 from argus.core import vip
+from argus.core.i18n import t
 from argus.core.themes import GOLD, GOLD_DUNKEL
 from argus.ui.logo import logo
 from argus.ui.screens.basis import BasisScreen
@@ -20,19 +21,17 @@ class VipScreen(BasisScreen):
     def compose(self) -> ComposeResult:
         yield from self.kopf()
         with VerticalScroll(id="werkzeug"):
-            yield Static(f"[bold {GOLD}]05 / VIP-BEREICH ★[/]\n[dim]Mit Schlüssel freischalten[/]", classes="titel")
+            sp = self.app.cfg.sprache
+            yield Static(f"[bold {GOLD}]{t('vip_titel', sp)}[/]\n[dim]{t('vip_unter', sp)}[/]", classes="titel")
             with Vertical(id="vip-box"):
                 yield Static("", id="vip-status")
                 yield Input(placeholder="ARG-XXXX-XXXX-XXXX", id="vip-key", max_length=24)
                 with Horizontal(classes="knoepfe"):
-                    yield Button("FREISCHALTEN  ★", id="vip-ok", classes="vip")
-                    yield Button("SCHLÜSSEL ENTFERNEN", id="vip-weg")
-                    yield Button("← ZURÜCK (Esc)", id="zurueck")
+                    yield Button(t("freischalten", sp), id="vip-ok", classes="vip")
+                    yield Button(t("key_weg", sp), id="vip-weg")
+                    yield Button(t("zurueck", sp), id="zurueck")
                 yield Static("", id="vip-meldung")
-                yield Static(
-                    "[dim]Freigeschaltet werden die Kategorien 05 Web & Sites, 06 OSINT & Research, "
-                    "07 Files & Media, 08 Discord und 09 Roblox.\n\n"
-                    "Hinweis: Das ist eine Spielerei, kein echter Kopierschutz.[/]", classes="hilfe")
+                yield Static(f"[dim]{t('vip_info', sp)}[/]", classes="hilfe")
         yield from self.fuss()
 
     def on_mount(self) -> None:
@@ -42,9 +41,9 @@ class VipScreen(BasisScreen):
     def status(self) -> None:
         if self.app.vip_aktiv:
             k = self.app.cfg.vip_key
-            text = f"[bold {GOLD}]◆ VIP ON ◆[/]  Schlüssel aktiv: {k[:8]}…{k[-4:]}"
+            text = f"[bold {GOLD}]◆ VIP ON ◆[/]  {t('vip_key_aktiv', self.app.cfg.sprache)}: {k[:8]}…{k[-4:]}"
         else:
-            text = "[dim]VIP ist aus.[/] Gib deinen Schlüssel ein:"
+            text = t("vip_ist_aus", self.app.cfg.sprache)
         self.query_one("#vip-status", Static).update(text)
         self.query_one("#vip-weg", Button).display = bool(self.app.cfg.vip_key)
 
@@ -56,7 +55,7 @@ class VipScreen(BasisScreen):
             self.freischalten()
         elif event.button.id == "vip-weg":
             self.app.setze_vip("")
-            self.query_one("#vip-meldung", Static).update("Schlüssel entfernt. VIP ist aus.")
+            self.query_one("#vip-meldung", Static).update(t("key_entfernt", self.app.cfg.sprache))
             self.status()
             self.neu_zeichnen()
         elif event.button.id == "zurueck":
@@ -70,7 +69,7 @@ class VipScreen(BasisScreen):
             return
         self.app.setze_vip(key)
         self.query_one("#vip-key", Input).value = ""
-        self.query_one("#vip-meldung", Static).update(f"[bold {GOLD}]★ Freigeschaltet![/]")
+        self.query_one("#vip-meldung", Static).update(f"[bold {GOLD}]{t('freigeschaltet', self.app.cfg.sprache)}[/]")
         self.status()
         self.neu_zeichnen()
         if self.app.cfg.animationen:
@@ -99,8 +98,8 @@ class VipIntro(Screen):
             self.app.pop_screen()
 
     def bild(self) -> None:
-        t = time.monotonic() - self.start
-        if t > self.DAUER:
+        zeit = time.monotonic() - self.start
+        if zeit > self.DAUER:
             self.action_fertig()
             return
         w, h = self.size.width, self.size.height
@@ -108,7 +107,7 @@ class VipIntro(Screen):
             return
         raster = [[(" ", "")] * w for _ in range(h)]
         # Regen
-        rnd = random.Random(int(t * 20))
+        rnd = random.Random(int(zeit * 20))
         for x in range(0, w, 4):
             if x not in self.spalten:
                 self.spalten[x] = random.uniform(-h, 0)
@@ -122,15 +121,16 @@ class VipIntro(Screen):
                     farbe = "#FFF2C0" if i == 0 else GOLD if i < 3 else GOLD_DUNKEL
                     raster[y][x] = (rnd.choice("0123456789ABCDEF:."), farbe)
         # Mitte: Logo, Texte, Balken
-        lg = logo("#FFF2C0", "#D9A21B", glanz=(t / self.DAUER) * 1.4 - 0.2)
+        lg = logo("#FFF2C0", "#D9A21B", glanz=(zeit / self.DAUER) * 1.4 - 0.2)
         zeilen = lg.split("\n")
         lb = max(z.cell_len for z in zeilen)
         y0 = max(2, h // 2 - 5)
         out = Text(no_wrap=True)
+        sp = self.app.cfg.sprache
         texte = {y0 - 2: ("[ ARGUS / PRIVATE TERMINAL ]", GOLD_DUNKEL),
-                 y0 + len(zeilen) + 1: (":: INITIALISIERUNG DES VIP-BEREICHS ::", GOLD),
-                 y0 + len(zeilen) + 3: ("LADE PRIVATEN KATALOG", "#F4E6D2"),
-                 h - 2: ("ENTER / ÜBERSPRINGEN", GOLD_DUNKEL)}
+                 y0 + len(zeilen) + 1: (t("vip_init", sp), GOLD),
+                 y0 + len(zeilen) + 3: (t("vip_lade", sp), "#F4E6D2"),
+                 h - 2: (t("ueberspringen", sp), GOLD_DUNKEL)}
         balken_y = y0 + len(zeilen) + 5
         for y in range(h):
             if y0 <= y < y0 + len(zeilen):
@@ -147,7 +147,7 @@ class VipIntro(Screen):
                 out.append_text(self._zeile(raster[y][links + len(txt):]))
             elif y == balken_y:
                 bw = min(60, w - 10)
-                voll = int(bw * min(1, t / (self.DAUER * 0.9)))
+                voll = int(bw * min(1, zeit / (self.DAUER * 0.9)))
                 links = (w - bw) // 2
                 out.append_text(self._zeile(raster[y][:links]))
                 out.append("━" * voll, style=GOLD)

@@ -28,6 +28,14 @@ Switch:focus { border: tall $a-main; }
 #logo { width: 1fr; height: 4; content-align: center middle; }
 #profil-box { width: 22; height: 4; border: round $a-dunkel; padding: 0 1; }
 #leiste { height: 1; margin-top: 1; }
+#mini-kopf { display: none; height: 1; }
+.flach #kopf { padding: 0 2; }
+.flach #kopf-oben, .flach #leiste { display: none; }
+.flach #mini-kopf { display: block; }
+.flach .titelzeile { padding-top: 0; }
+.schmal #vip-badge, .schmal #profil-box { display: none; }
+.schmal #info { display: none; }
+.schmal #inhalt, .schmal #werkzeug { padding: 0 1; }
 #tabs { height: 3; border-top: solid $a-dunkel; border-bottom: solid $a-dunkel; padding: 0 2; overflow-x: auto; }
 #fuss { dock: bottom; height: 1; background: $a-flaeche; }
 
@@ -217,7 +225,7 @@ class ArgusApp(App):
         self.cfg.animationen = not self.cfg.animationen
         self.cfg.speichern()
         self.animation_level = "basic" if self.cfg.animationen else "none"
-        self.notify("Animationen " + ("an" if self.cfg.animationen else "aus"), timeout=2)
+        self.notify(f"{t('animationen', self.cfg.sprache)} {t('an' if self.cfg.animationen else 'aus', self.cfg.sprache)}", timeout=2)
         for w in self.screen.query("Fuss"):
             w.refresh()
 
@@ -225,7 +233,7 @@ class ArgusApp(App):
         from argus.ui.screens.werkzeug import WerkzeugScreen
 
         if klasse.vip and not self.vip_aktiv:
-            self.notify(f"🔒 {t('vip_noetig', self.cfg.sprache)} – oben links auf „VIP ZONE“ klicken.",
+            self.notify(f"🔒 {t('vip_noetig', self.cfg.sprache)} – {t('vip_tipp', self.cfg.sprache)}",
                         title=NACH_ID[klasse.kategorie].de, severity="warning", timeout=4)
             return
         self.push_screen(WerkzeugScreen(klasse))
@@ -242,7 +250,60 @@ class ArgusApp(App):
         self.notify(t("kopiert", self.cfg.sprache), timeout=2)
 
 
+def selbsttest() -> int:
+    """Kurzer Funktionstest ohne Oberfläche (z. B. für die fertige .exe)."""
+    from argus import VERSION
+    from argus.core.tool import ausfuehren
+
+    werkzeuge = lade_alle()
+    print(f"ARGUS {VERSION} – {len(werkzeuge)} Werkzeuge geladen")
+    proben = {"JsonPretty": {"json": '{"ok":true}', "einzug": "2"}, "HashText": {"text": "abc"},
+              "SubnetCalc": {"netz": "192.168.1.0/24"}, "SnowflakeDecode": {"id": "175928847299117063"},
+              "PhoneRecon": {"nummer": "+49 30 1234567", "land": "DE"}}
+    fehler = 0
+    for w in werkzeuge:
+        if w.__name__ in proben:
+            res = ausfuehren(w(), proben[w.__name__])
+            ok = res.warnung is None
+            fehler += not ok
+            print(f"  {'OK ' if ok else 'FEHLER'} {w.name}: {res.text.splitlines()[0][:60]}")
+    try:
+        import PIL, pypdf, charset_normalizer, zxingcpp, dns.resolver, httpx, yaml, numpy  # noqa: F401
+        print("  OK  alle Bibliotheken vorhanden")
+    except ImportError as err:
+        fehler += 1
+        print(f"  FEHLER Bibliothek fehlt: {err.name}")
+    print("Selbsttest bestanden ✔" if not fehler else f"Selbsttest: {fehler} Fehler ✖")
+    return 1 if fehler else 0
+
+
+def absturz_melden(err: BaseException) -> None:
+    """Statt Fehler-Kauderwelsch: kurze deutsche Meldung + Protokoll-Datei."""
+    import traceback
+
+    from argus.core.config import config_ordner
+
+    try:
+        ordner = config_ordner()
+        ordner.mkdir(parents=True, exist_ok=True)
+        log = ordner / "absturz.log"
+        log.write_text("".join(traceback.format_exception(err)), encoding="utf-8")
+        wo = f"Details stehen in: {log}"
+    except OSError:
+        wo = ""
+    print("\nARGUS ist leider abgestürzt. Bitte neu starten.")
+    if wo:
+        print(wo + "\n(Diese Datei kannst du zum Melden des Fehlers schicken.)")
+
+
 def main() -> None:
+    if "--version" in sys.argv:
+        from argus import VERSION
+
+        print(f"ARGUS {VERSION}")
+        return
+    if "--selbsttest" in sys.argv:
+        raise SystemExit(selbsttest())
     cfg = Config.laden()
     if cfg.intro and "--kein-intro" not in sys.argv:
         try:
@@ -252,7 +313,14 @@ def main() -> None:
             play_intro(INTRO_THEME.get(cfg.farbschema, "amber"))
         except Exception:  # Intro darf den Start nie verhindern
             pass
-    ArgusApp(cfg).run()
+    try:
+        ArgusApp(cfg).run()
+    except KeyboardInterrupt:
+        pass
+    except Exception as err:  # noqa: BLE001
+        absturz_melden(err)
+        if sys.platform == "win32":
+            input("Enter drücken zum Schließen …")
 
 
 if __name__ == "__main__":

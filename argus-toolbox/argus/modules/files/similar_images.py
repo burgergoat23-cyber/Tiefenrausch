@@ -1,7 +1,7 @@
-import imagehash
 from PIL import Image
 
 from argus.core import dateien
+from argus.core.bildhash import abstand, phash
 from argus.core.tool import Feld
 from argus.modules.files._basis import ORDNER, DateiTool
 
@@ -23,7 +23,7 @@ class SimilarImages(DateiTool):
         for p in dateien.dateien_in(ordner, rekursiv=bool(e.get("unterordner", True)), endungen=BILDER):
             try:
                 with Image.open(p) as b:
-                    hashes.append((p, imagehash.phash(b)))
+                    hashes.append((p, phash(b)))
             except Exception:
                 continue
             if len(hashes) >= 3000:
@@ -35,7 +35,7 @@ class SimilarImages(DateiTool):
             gruppe = [(p, 0)]
             for j in range(i + 1, len(hashes)):
                 if j not in vergeben:
-                    d = h - hashes[j][1]
+                    d = abstand(h, hashes[j][1])
                     if d <= schwelle:
                         gruppe.append((hashes[j][0], d))
                         vergeben.add(j)

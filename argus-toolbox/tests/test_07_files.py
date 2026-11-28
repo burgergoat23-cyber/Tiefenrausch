@@ -222,3 +222,15 @@ def test_duplicate_finder(tmp_path):
     assert "5 Dateien geprüft, 1 Gruppen" in t and "Unnötig belegt: 4,9 KB" in t
     assert "a/foto.jpg" in t.replace("\\", "/") and "foto_kopie.jpg" in t and "gleich_gross" not in t
     assert "kein Ordner" in lauf("DuplicateFinder", ordner=__file__).warnung
+
+
+def test_eigener_phash_wie_imagehash(tmp_path):
+    """Unser numpy-pHash liefert dieselben Bits wie die Bibliothek imagehash (falls installiert)."""
+    imagehash = pytest.importorskip("imagehash")
+    from argus.core.bildhash import phash
+
+    for muster in (1, 7):
+        p = tmp_path / f"b{muster}.png"
+        _bild(p, muster)
+        with Image.open(p) as b:
+            assert (phash(b) == imagehash.phash(b).hash.flatten()).all()

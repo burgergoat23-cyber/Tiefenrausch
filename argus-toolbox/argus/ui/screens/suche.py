@@ -1,6 +1,7 @@
 """Suche über alle Werkzeuge (Strg+F)."""
 from __future__ import annotations
 
+from rich.markup import escape
 from textual.app import ComposeResult
 from textual.containers import Vertical
 from textual.screen import ModalScreen
@@ -29,7 +30,7 @@ class SucheScreen(ModalScreen):
     def compose(self) -> ComposeResult:
         sp = self.app.cfg.sprache
         with Vertical(id="such-box"):
-            yield Static("[b]⌕  SUCHE[/]  [dim]↑↓ wählen · Enter öffnen · Esc schließen[/]", classes="farbig")
+            yield Static(f"[b]{t('suche_titel', sp)}[/]  [dim]{t('suche_hilfe', sp)}[/]", classes="farbig")
             yield Input(placeholder=t("suche_platzhalter", sp), id="such-feld")
             yield OptionList(id="such-liste")
 
@@ -43,7 +44,7 @@ class SucheScreen(ModalScreen):
         self.treffer = finde(self.app.werkzeuge, text)
         for i, w in enumerate(self.treffer):
             stern = " ★" if w.vip else ""
-            liste.add_option(Option(f"{w.kategorie}·{w.nr:02d}  {w.name}{stern}  —  {w.beschreibung}", id=str(i)))
+            liste.add_option(Option(escape(f"{w.kategorie}·{w.nr:02d}  {w.name}{stern}  —  {w.beschreibung}"), id=str(i)))
         if self.treffer:
             liste.highlighted = 0
 

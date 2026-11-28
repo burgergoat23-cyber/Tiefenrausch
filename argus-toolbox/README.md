@@ -62,7 +62,8 @@ class Rueckwaerts(Tool):
         return self.text(e, "text")[::-1]
 ```
 
-Das Werkzeug erscheint automatisch in der App. Dazu einen Test in `tests/` schreiben.
+Das Werkzeug erscheint automatisch in der App. Danach `python tools/modulliste.py` ausführen
+(wichtig für die .exe) und einen Test in `tests/` schreiben.
 
 ## VIP-Schlüssel
 
@@ -78,22 +79,35 @@ Das ist eine Spielerei, kein echter Kopierschutz.
 
 ## .exe bauen (optional)
 
-```bat
-.venv\Scripts\pip install pyinstaller
-.venv\Scripts\pyinstaller --onefile --name argus --collect-submodules argus.modules --collect-data textual argus\__main__.py
-```
+1. Einmal `start.bat` ausführen (richtet alles ein).
+2. **`build_exe.bat` doppelklicken.** Dauert ein paar Minuten.
+3. Fertig ist `dist\argus.exe` (ca. 50–60 MB). Am Ende läuft automatisch ein Selbsttest.
 
-Die fertige Datei liegt dann in `dist\argus.exe`.
+Die .exe braucht kein installiertes Python. Für VIP den Ordner `dist\keys` neben der .exe lassen.
+Selbsttest jederzeit: `argus.exe --selbsttest` · Version: `argus.exe --version`
 
-## Stand
+Hinweis: Windows Defender/SmartScreen warnt manchmal bei selbst gebauten .exe-Dateien
+(„Unbekannter Herausgeber“) → „Weitere Informationen“ → „Trotzdem ausführen“.
 
-Siehe `docs/toolbox-bauplan.md` (Bauplan) und `AM-PC-TESTEN.md` (was nur am Windows-PC geprüft werden kann).
+## Wenn etwas schiefgeht
+
+Bei einem Absturz zeigt ARGUS eine kurze Meldung und schreibt die Details nach
+`%APPDATA%\argus\absturz.log` – diese Datei mitschicken.
+
+## Sprache
+
+Die Oberfläche gibt es auf Deutsch und Englisch (F4). Werkzeug-Beschreibungen und Ergebnisse sind Deutsch.
+
+## Stand: Version 1.0.0 – alle 8 Etappen fertig
+
+82 Werkzeuge in 9 Kategorien, 119 automatische Tests.
+Bauplan: `docs/toolbox-bauplan.md` · Am PC zu prüfen: `AM-PC-TESTEN.md`
 
 - [x] Etappe 1 – Grundgerüst
-- [x] Etappe 2 – Kategorien 01 Data & Formats (13) + 04 Toolbox (14)
-- [x] Etappe 3 – Kategorien 02 Network & IP (9) + 03 Domains & DNS (8)
+- [x] Etappe 2 – 01 Data & Formats (13) + 04 Toolbox (14)
+- [x] Etappe 3 – 02 Network & IP (9) + 03 Domains & DNS (8)
 - [x] Etappe 4 – VIP-System + Keygen
-- [x] Etappe 5 – Kategorien 05 Web & Sites (7) + 06 OSINT & Research (6)
-- [x] Etappe 6 – Kategorie 07 Files & Media (14)
-- [x] Etappe 7 – Kategorien 08 Discord (2) + 09 Roblox (9)
-- [ ] Etappe 8 – Feinschliff, .exe
+- [x] Etappe 5 – 05 Web & Sites (7) + 06 OSINT & Research (6)
+- [x] Etappe 6 – 07 Files & Media (14)
+- [x] Etappe 7 – 08 Discord (2) + 09 Roblox (9)
+- [x] Etappe 8 – Feinschliff, Kompakt-Ansicht, Englisch, .exe

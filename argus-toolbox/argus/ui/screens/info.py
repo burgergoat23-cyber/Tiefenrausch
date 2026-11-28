@@ -12,9 +12,17 @@ from textual.widgets import Static
 
 from argus import VERSION
 from argus.core.config import config_ordner
+from argus.core.i18n import t
 from argus.ui.screens.basis import BasisScreen
 
 CHANGELOG = """\
+[b]v1.0.0[/]  –  Etappe 8 (fertig!)
+  • Kompakt-Ansicht für kleine Fenster, Fußleiste kürzt sich selbst
+  • Englische Oberfläche vollständig (Werkzeug-Texte bleiben Deutsch)
+  • .exe-Bau per build_exe.bat, Selbsttest:  argus --selbsttest
+  • Absturz-Protokoll statt Fehler-Kauderwelsch
+  • Ähnliche Bilder ohne SciPy (kleinere .exe)
+
 [b]v0.7.0[/]  –  Etappe 7
   • Kategorie 08 Discord: Invite Info, Snowflake Decode (VIP)
   • Kategorie 09 Roblox: 9 Werkzeuge, öffentliche APIs, max. 1 Anfrage/s (VIP)
@@ -61,14 +69,20 @@ class TextScreen(BasisScreen):
 
 
 class NeuigkeitenScreen(TextScreen):
-    TITEL = "[b]03 / NEUIGKEITEN[/]\n[dim]Was ist neu in ARGUS[/]"
+    @property
+    def TITEL(self):  # noqa: N802
+        sp = self.app.cfg.sprache
+        return f"[b]03 / {t('neu', sp)}[/]\n[dim]{t('neu_titel', sp)}[/]"
 
     def inhalt(self) -> str:
         return CHANGELOG
 
 
 class UeberScreen(TextScreen):
-    TITEL = "[b]04 / ÜBER[/]\n[dim]Version und Diagnose[/]"
+    @property
+    def TITEL(self):  # noqa: N802
+        sp = self.app.cfg.sprache
+        return f"[b]04 / {t('ueber', sp)}[/]\n[dim]{t('ueber_titel', sp)}[/]"
 
     def inhalt(self) -> str:
         return (
@@ -77,7 +91,7 @@ class UeberScreen(TextScreen):
             f"System        {platform.system()} {platform.release()}\n"
             f"Werkzeuge     {len(self.app.werkzeuge)}\n"
             f"Einstellungen {config_ordner() / 'config.json'}\n"
-            f"Internet      [dim]wird geprüft …[/]"
+            f"{t('internet', self.app.cfg.sprache):<14}[dim]{t('pruefe', self.app.cfg.sprache)}[/]"
         )
 
     def on_mount(self) -> None:
@@ -87,8 +101,8 @@ class UeberScreen(TextScreen):
     def pruefe(self) -> None:
         try:
             socket.create_connection(("1.1.1.1", 443), timeout=3).close()
-            ok = "[green]erreichbar ✔[/]"
+            ok = f"[green]{t('erreichbar', self.app.cfg.sprache)}[/]"
         except OSError:
-            ok = "[red]nicht erreichbar ✖[/]"
-        text = self.inhalt().replace("[dim]wird geprüft …[/]", ok)
+            ok = f"[red]{t('nicht_erreichbar', self.app.cfg.sprache)}[/]"
+        text = self.inhalt().replace(f"[dim]{t('pruefe', self.app.cfg.sprache)}[/]", ok)
         self.app.call_from_thread(self.query_one("#text-inhalt", Static).update, text)

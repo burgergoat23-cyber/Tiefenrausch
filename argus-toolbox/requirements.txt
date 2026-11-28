@@ -1,4 +1,4 @@
-textual>=0.80
+textual>=8.2
 numpy
 pyyaml
 dnspython
@@ -6,7 +6,6 @@ httpx
 phonenumbers
 Pillow
 pypdf
-imagehash
 charset-normalizer
 zxing-cpp
 pytest

@@ -17,6 +17,11 @@ class BasisScreen(Screen):
         Binding("pagedown", "tab_wechsel(1)", show=False),
     ]
 
+    def on_resize(self, event) -> None:
+        w, h = event.size.width, event.size.height
+        self.set_class(w < 104, "schmal")
+        self.set_class(h < 34, "flach")
+
     def kopf(self) -> ComposeResult:
         yield Kopf(id="kopf")
         yield Tabs(self.TAB, id="tabs")

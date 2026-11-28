@@ -30,7 +30,7 @@ class SetupScreen(ModalScreen[bool]):
                 yield Label(f"01  /  {t('sprache', sp)}")
                 yield Select([("Deutsch", "de"), ("English", "en")], value=cfg.sprache, allow_blank=False, id="s_sprache")
                 yield Label(f"02  /  {t('benutzername', sp)}")
-                yield Input(cfg.name, id="s_name", max_length=20, placeholder="dein Name")
+                yield Input(cfg.name, id="s_name", max_length=20, placeholder=t("dein_name", sp))
                 yield Label(f"03  /  {t('farbschema', sp)}")
                 yield Select([(s.titel.upper(), k) for k, s in SCHEMAS.items()], value=cfg.farbschema,
                              allow_blank=False, id="s_farbe")
@@ -57,7 +57,7 @@ class SetupScreen(ModalScreen[bool]):
     def speichern(self) -> None:
         name = self.query_one("#s_name", Input).value.strip()
         if not name:
-            self.query_one("#setup-fehler", Static).update("[red]Bitte einen Benutzernamen eingeben.[/]")
+            self.query_one("#setup-fehler", Static).update(f"[red]{t('name_fehlt', self.app.cfg.sprache)}[/]")
             self.query_one("#s_name").focus()
             return
         cfg = self.app.cfg

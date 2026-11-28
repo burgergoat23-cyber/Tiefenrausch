@@ -108,7 +108,13 @@ def lade_alle() -> list[type[Tool]]:
     import pkgutil
 
     import argus.modules as pkg
+    from argus.modules._liste import MODULE
 
-    for info in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + "."):
-        importlib.import_module(info.name)
+    for name in MODULE:  # feste Liste – funktioniert auch in der .exe
+        importlib.import_module(name)
+    try:  # zusätzlich alles, was im Ordner liegt (neue Werkzeuge ohne Listeneintrag)
+        for info in pkgutil.walk_packages(pkg.__path__, pkg.__name__ + "."):
+            importlib.import_module(info.name)
+    except Exception:
+        pass
     return sorted(REGISTRY, key=lambda t: (t.kategorie, t.nr, t.name))

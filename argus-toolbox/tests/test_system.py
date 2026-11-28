@@ -63,6 +63,41 @@ def test_suche():
     assert [w.name for w in finde(ALLE.values(), "passwort stärke")] == ["Passwort-Stärke"]
 
 
+def test_modulliste_ist_aktuell():
+    """argus/modules/_liste.py muss alle Werkzeug-Dateien enthalten (wichtig für die .exe)."""
+    import importlib.util
+    import sys
+    from pathlib import Path
+
+    pfad = Path(__file__).resolve().parents[1] / "tools" / "modulliste.py"
+    spec = importlib.util.spec_from_file_location("modulliste", pfad)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    from argus.modules._liste import MODULE
+
+    assert MODULE == mod.namen(), "Bitte  python tools/modulliste.py  ausführen"
+
+
+def test_selbsttest(capsys):
+    from argus.app import selbsttest
+
+    assert selbsttest() == 0
+    aus = capsys.readouterr().out
+    assert "82 Werkzeuge" in aus and "bestanden" in aus
+
+
+def test_absturz_wird_protokolliert(capsys):
+    from argus.app import absturz_melden
+    from argus.core.config import config_ordner
+
+    try:
+        raise RuntimeError("Testfehler")
+    except RuntimeError as err:
+        absturz_melden(err)
+    assert "abgestürzt" in capsys.readouterr().out
+    assert "Testfehler" in (config_ordner() / "absturz.log").read_text(encoding="utf-8")
+
+
 def test_auge_intro_rendert_bilder():
     from argus.ui import eye_intro
 

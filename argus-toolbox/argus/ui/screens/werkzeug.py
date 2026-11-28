@@ -41,10 +41,12 @@ class WerkzeugScreen(BasisScreen):
                 classes="titel farbig",
             )
             if k.hilfe:
-                yield Static(k.hilfe, classes="hilfe")
+                yield Static(_esc(k.hilfe), classes="hilfe")
+            if t("werkzeug_hinweis", sp):
+                yield Static(f"[dim]{t('werkzeug_hinweis', sp)}[/]", classes="hilfe")
             with Vertical(id="formular"):
                 for f in k.felder:
-                    yield Label(f.label + ("" if f.pflicht else "  (optional)"), classes="feld-label")
+                    yield Label(f.label + ("" if f.pflicht else "  " + t("optional", sp)), classes="feld-label")
                     wid = f"f_{f.key}"
                     if f.art == "mehrzeilig":
                         ta = TextArea(str(f.standard or ""), id=wid, classes="feld mehrzeilig", soft_wrap=True)
@@ -93,7 +95,7 @@ class WerkzeugScreen(BasisScreen):
 
     def action_ausfuehren(self, aktion: str | None = None) -> None:
         if self.klasse.netz:
-            self.query_one("#ergebnis", Static).update("[dim]… läuft …[/]")
+            self.query_one("#ergebnis", Static).update(f"[dim]{t('laeuft', self.app.cfg.sprache)}[/]")
         self._starte(self.eingaben(), aktion)
 
     @work(thread=True, exclusive=True)
