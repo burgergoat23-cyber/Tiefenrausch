@@ -100,7 +100,7 @@ Die Oberfläche gibt es auf Deutsch und Englisch (F4). Werkzeug-Beschreibungen u
 
 ## Stand: Version 1.1.0 – alle 8 Etappen fertig
 
-82 Werkzeuge in 9 Kategorien, 123 automatische Tests.
+82 Werkzeuge in 9 Kategorien, 124 automatische Tests.
 Bauplan: `docs/toolbox-bauplan.md` · Am PC zu prüfen: `AM-PC-TESTEN.md`
 
 - [x] Etappe 1 – Grundgerüst

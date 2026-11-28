@@ -20,6 +20,9 @@ CHANGELOG = """\
   • Abschied: Beim Beenden zoomt das Auge aus der Pupille heraus und schließt sich
   • Jedes Werkzeug erklärt einfach, wofür es ist („Wofür ist das?“)
   • Jede Kategorie hat oben eine kurze Erklärung
+  • Passwort-Stärke erkennt Wörter, Jahreszahlen und Tastaturfolgen überall im Passwort
+    („Sommer2024!“ ist jetzt richtig „sehr schwach“)
+  • Encoding Detect zeigt keine unzuverlässige Sprach-Vermutung mehr
 
 [b]v1.0.0[/]  –  Etappe 8 (fertig!)
   • Kompakt-Ansicht für kleine Fenster, Fußleiste kürzt sich selbst

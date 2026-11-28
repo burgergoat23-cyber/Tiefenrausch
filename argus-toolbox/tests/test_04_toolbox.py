@@ -45,6 +45,17 @@ def test_passwort_staerke():
     assert "sehr stark" in stark
 
 
+def test_passwort_staerke_typische_muster():
+    """Wort + Jahreszahl + Sonderzeichen ist schwach – egal wo das Sonderzeichen steht."""
+    for pw in ("Sommer2024!", "!Sommer2024", "S0mm3r2024", "Fussball1998?", "qwertz2023!"):
+        t = lauf("PasswortStaerke", pw=pw).text
+        assert "Stärke: schwach" in t or "sehr schwach" in t, (pw, t)
+    t = lauf("PasswortStaerke", pw="Sommer2024!").text
+    assert "bekanntes Wort" in t and "Jahreszahl" in t
+    # zufällige lange Passphrase bleibt stark
+    assert "stark" in lauf("PasswortStaerke", pw="Kx9!vR2#pQ7&mW4z").text
+
+
 def test_time_convert():
     t = lauf("TimeConvert", zeit="1700000000").text
     assert "2023-11-14 22:13:20 UTC" in t and "Unix (ms)    1700000000000" in t

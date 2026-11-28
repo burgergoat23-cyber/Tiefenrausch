@@ -39,7 +39,7 @@ class EncodingDetect(DateiTool):
         enc = NAMEN.get(enc, enc)
         zeilenende = "Windows (CRLF)" if b"\r\n" in roh else "Linux/Mac (LF)" if b"\n" in roh else "–"
         vorschau = str(bester)[:300].replace("\r", "")
-        zeilen = [f"Kodierung    {bom or enc}", f"Sprache      {bester.language or '?'}",
+        zeilen = [f"Kodierung    {bom or enc}",
                   f"Sicherheit   {(1 - bester.chaos) * 100:.0f} %", f"Zeilenende   {zeilenende}",
                   f"BOM          {'ja' if bom else 'nein'}", "", "VORSCHAU", vorschau]
         return "\n".join(zeilen)
